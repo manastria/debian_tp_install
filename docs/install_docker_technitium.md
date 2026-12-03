@@ -7,7 +7,7 @@
 > Paragraphe de rappel, à coller tel quel dans le mémo.
 
 
-`install_docker_technitium.sh` installe Docker et `docker compose` depuis les paquets Debian, place les réseaux Docker en `10.200.0.0/16`, dépose `compose.yaml` dans `~sysadmin/technitium`, télécharge l'image de Technitium et crée le conteneur **sans le démarrer**. Il n'ajoute personne au groupe `docker` : on tape `sudo docker`. Il diffère de `install-docker.sh` des dotfiles, qui utilise le dépôt de Docker. La version de Technitium se change dans `files/technitium/compose.yaml`.
+`install_docker_technitium.sh` installe Docker et `docker compose` depuis les paquets Debian, place les réseaux Docker en `10.200.0.0/16`, dépose `compose.yaml` dans `~sysadmin/technitium`, télécharge l'image de Technitium et crée le conteneur **sans le démarrer**. Il ajoute `sysadmin` au groupe `docker` : on tape `docker` sans `sudo`. Il diffère de `install-docker.sh` des dotfiles, qui utilise le dépôt de Docker. La version de Technitium se change dans `files/technitium/compose.yaml`.
 
 ---
 
@@ -15,7 +15,7 @@
 
 ### Description
 
-En séance, l'étudiant n'a qu'à faire `cd ~/technitium` puis `sudo docker compose up -d` ; l'interface web répond sur le port 5380. Au premier accès, Technitium propose son compte par défaut (`admin` / `admin`).
+En séance, l'étudiant n'a qu'à faire `cd ~/technitium` puis `docker compose up -d` ; l'interface web répond sur le port 5380. Au premier accès, Technitium propose son compte par défaut (`admin` / `admin`).
 
 ### Prérequis
 
@@ -40,6 +40,7 @@ sudo ./install_docker_technitium.sh
 
 ```
 [OK]        Docker version 26.1.5+dfsg1, build a72d7cd ; compose 2.26.1-4
+[OK]        sysadmin est dans le groupe docker (effectif à la prochaine session).
 [OK]        Fichier Compose : /home/sysadmin/technitium/compose.yaml
 [OK]        Image chargée, conteneur créé et arrêté.
 ```
@@ -57,11 +58,12 @@ sudo ./install_docker_technitium.sh
 
 ### Architecture interne
 
-`check_prerequisites` → `configure_daemon` → `install_docker` → `install_compose_file` → `load_image`.
+`check_prerequisites` → `configure_daemon` → `install_docker` → `grant_docker_group` → `install_compose_file` → `load_image`.
 
 ### Détail des choix techniques
 
 - `daemon.json` écrit **avant** l'installation : le pont `docker0` n'est jamais créé en `172.17.0.0/16`.
+- Groupe `docker` : il équivaut aux droits `root`, ce qui est accepté sur cette VM de labo.
 - `network_mode: host` : le DHCP a besoin des trames de diffusion.
 - `pull_policy: never` : aucun téléchargement possible en séance.
 - `restart: "no"` : Technitium ne revient pas seul après un redémarrage (un seul DHCP par réseau).

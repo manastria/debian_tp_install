@@ -97,6 +97,9 @@ identity() {
     echo "clé SSH    : $(ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub | awk '{print $2}')"
 }
 
+has_dotfiles() { test -d "$(getent passwd "$1" | cut -d: -f6)/.local/share/yadm/repo.git"; }
+no_dotfiles() { ! has_dotfiles "$1"; }
+
 check_system() {
     section "Système"
     check "Debian 13"                         grep -q '^VERSION_ID="13"' /etc/os-release
@@ -133,9 +136,10 @@ check_accounts() {
     check "$STUDENT dans le groupe sudo"      in_group "$STUDENT" sudo
     check "profadmin existe"                  id profadmin
     check "connexion SSH de root interdite"   contains '^permitrootlogin no$' sshd -T
-    local home
-    home="$(getent passwd "$STUDENT" | cut -d: -f6)"
-    check "dotfiles appliqués ($STUDENT)"     test -d "$home/.local/share/yadm/repo.git"
+    check "$STUDENT dans le groupe docker"    in_group "$STUDENT" docker
+    check "dotfiles appliqués (profadmin)"    has_dotfiles profadmin
+    check "pas de dotfiles ($STUDENT)"        no_dotfiles "$STUDENT"
+    check "pas de dotfiles (root)"            no_dotfiles root
 }
 
 check_tools() {
@@ -145,7 +149,7 @@ check_tools() {
         check "$cmd" command -v "$cmd"
     done
     check "docker compose"                    docker compose version
-    check "complétion bash"                   test -f /usr/share/bash-completion/bash_completion
+    check "complétion bash ($STUDENT)"        runuser -l "$STUDENT" -c "bash -lic 'complete -p -D'"
     check "pages de manuel (man ss)"          man -w ss
     check "command-not-found propose htop"    contains 'apt install htop' /usr/lib/command-not-found --no-failure-msg htop
 }

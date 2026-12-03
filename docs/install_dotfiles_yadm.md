@@ -15,7 +15,8 @@
 
 ### Description
 
-Un compte déjà équipé est mis à jour par `yadm pull`.
+Un compte déjà équipé est mis à jour par `yadm pull`. Sur la VM « Debian », seul
+`profadmin` est équipé : les étudiants travaillent avec la configuration de Debian.
 
 ### Prérequis
 
@@ -36,12 +37,12 @@ Un compte déjà équipé est mis à jour par `yadm pull`.
 ### Exemples d'utilisation
 
 ```bash
-sudo ./install_dotfiles_yadm.sh -u sysadmin -u root
+sudo ./install_dotfiles_yadm.sh -u profadmin
 ```
 
 ```
-[INFO]      sysadmin : clonage des dotfiles...
-[OK]        sysadmin : dotfiles appliqués (bf2426a du 2026-02-05).
+[INFO]      profadmin : clonage des dotfiles...
+[OK]        profadmin : dotfiles appliqués (bf2426a du 2026-02-05).
 ```
 
 La note « Local files with content that differs… » de `yadm clone` est normale : le script remplace ensuite ces fichiers.

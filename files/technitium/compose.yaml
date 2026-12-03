@@ -2,9 +2,9 @@
 #
 # L'image est déjà dans la VM, aucun téléchargement n'est nécessaire.
 #
-#   Démarrer :  sudo docker compose up -d
-#   Arrêter  :  sudo docker compose stop
-#   Journaux :  sudo docker compose logs -f
+#   Démarrer :  docker compose up -d
+#   Arrêter  :  docker compose stop
+#   Journaux :  docker compose logs -f
 #
 # Interface web : http://ADRESSE_DE_LA_VM:5380
 #

@@ -15,8 +15,8 @@
 #     La version de Technitium est écrite dans files/technitium/compose.yaml,
 #     et seulement là.
 #
-#     Le script n'ajoute personne au groupe docker : les étudiants utilisent
-#     « sudo docker ».
+#     Le compte étudiant est ajouté au groupe docker : « docker » sans sudo,
+#     à partir de sa prochaine session. Ce groupe équivaut aux droits root.
 #
 #     Idempotent. Un compose.yaml modifié à la main dans ~NOM/technitium est
 #     sauvegardé puis remplacé par celui du dépôt.
@@ -155,6 +155,11 @@ install_compose_file() {
     success "Fichier Compose : $dir/compose.yaml"
 }
 
+grant_docker_group() {
+    usermod -aG docker "$STUDENT"
+    success "$STUDENT est dans le groupe docker (effectif à la prochaine session)."
+}
+
 load_image() {
     local image
     image="$(docker compose --project-directory "$COMPOSE_DIR" config --images)"
@@ -176,6 +181,7 @@ main() {
     check_prerequisites
     configure_daemon
     install_docker
+    grant_docker_group
     install_compose_file
     load_image
 }

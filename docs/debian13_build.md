@@ -7,7 +7,7 @@
 > Paragraphe de rappel, à coller tel quel dans le mémo.
 
 
-`debian13_build.sh` fabrique la VM **Debian** des TP réseau à partir d'une installation minimale de Debian 13 : outils de diagnostic, `sudo`, compte `profadmin`, Docker avec Technitium préchargé et arrêté, `dnsmasq` et `nginx` désactivés, dotfiles, bannière avec adresse IP, interface `eth0` sous NetworkManager. Il enchaîne les autres scripts du dépôt et se relance sans risque. Il ne prépare **pas** l'export : c'est le rôle de `hote/exporter_ova.sh`. Options courantes : `--version X.Y` et `--proxy http://…`. Un redémarrage est nécessaire à la fin.
+`debian13_build.sh` fabrique la VM **Debian** des TP réseau à partir d'une installation minimale de Debian 13 : outils de diagnostic, `sudo`, compte `profadmin`, Docker avec Technitium préchargé et arrêté, `dnsmasq` et `nginx` désactivés, dotfiles pour `profadmin` seulement, bannière avec adresse IP, interface `eth0` sous NetworkManager. Il enchaîne les autres scripts du dépôt et se relance sans risque. Il ne prépare **pas** l'export : c'est le rôle de `hote/exporter_ova.sh`. Options courantes : `--version X.Y` et `--proxy http://…`. Un redémarrage est nécessaire à la fin.
 
 ---
 

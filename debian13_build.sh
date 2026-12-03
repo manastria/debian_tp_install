@@ -15,7 +15,8 @@
 #       3. compte enseignant profadmin ;
 #       4. Docker et Technitium préchargé ;
 #       5. dnsmasq et nginx désactivés ;
-#       6. dotfiles (sysadmin, profadmin, root) ;
+#       6. dotfiles pour profadmin seulement (sysadmin et root gardent la
+#          configuration de Debian) ;
 #       7. relais de premier démarrage ;
 #       8. version de la VM et bannière avec adresse IP ;
 #       9. interface eth0, NetworkManager et profil « eth0 » en DHCP.
@@ -192,7 +193,7 @@ main() {
     step "4/9 Docker et Technitium";  bash "$SCRIPT_DIR/install_docker_technitium.sh" -u "$STUDENT"
     step "5/9 dnsmasq et nginx";      bash "$SCRIPT_DIR/install_services_desactives.sh"
     step "6/9 Dotfiles"
-    local opts=(-u "$STUDENT" -u "$TEACHER" -u root)
+    local opts=(-u "$TEACHER")
     [ -n "$DOTFILES_BRANCH" ] && opts+=(--branch "$DOTFILES_BRANCH")
     bash "$SCRIPT_DIR/install_dotfiles_yadm.sh" "${opts[@]}"
     step "7/9 Relais de premier démarrage"; bash "$SCRIPT_DIR/make_rclocal.sh"

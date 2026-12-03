@@ -22,7 +22,7 @@ Complète `prepare-ova-export.sh` avec ce qui est propre à cette VM : volume Do
 | Outil | Rôle | Commande de vérification |
 |---|---|---|
 | `prepare-ova-export.sh` à côté du script | Nettoyage général | `ls prepare-ova-export.sh` |
-| Docker et `~sysadmin/technitium` | Remise à zéro | `sudo docker compose version` |
+| Docker et `~sysadmin/technitium` | Remise à zéro | `docker compose version` |
 
 ### Syntaxe
 
