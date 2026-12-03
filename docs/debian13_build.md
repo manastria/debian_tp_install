@@ -46,6 +46,9 @@ La VM répond au cahier des charges « VM Debian » (décembre 2026) : une VM en
 | `--proxy` | URL | aucun | Proxy HTTP, pendant la fabrication seulement |
 | `--branche-dotfiles` | branche | branche publiée | Branche de `manastria/dotfile` |
 
+Les clés publiques de `files/profadmin/authorized_keys` sont autorisées pour
+`profadmin`. Elles restent dans le `.ova`.
+
 Variables facultatives : `PROFADMIN_PASS_HASH` (`openssl passwd -6`), `PROFADMIN_SSH_KEY`, `PROFADMIN_UID`.
 
 ### Exemples d'utilisation

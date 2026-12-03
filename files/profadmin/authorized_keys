@@ -1,0 +1,4 @@
+# Clés publiques autorisées pour le compte profadmin de la VM de TP.
+# Reprises de dotfile/.local/bin/ssh-addkey-tp.sh.
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDc+e2L7GFcoWgE2qhVpQmBq2jiCZtXj1vIpFG/+N7Yw TP04
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG/GbOz9gfH+F3f96xRN6GieKa6Eyj1kkvzSa86/i+wr webbox

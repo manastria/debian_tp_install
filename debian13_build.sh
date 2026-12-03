@@ -28,7 +28,7 @@
 #     Mot de passe de profadmin : le compte est créé verrouillé. Pour lui en
 #     donner un, définir PROFADMIN_PASS_HASH (openssl passwd -6) avant de
 #     lancer le script, ou « passwd profadmin » ensuite. PROFADMIN_SSH_KEY
-#     autorise une clé publique.
+#     autorise une clé de plus que celles de files/profadmin/authorized_keys.
 #
 #     Idempotent : peut être relancé.
 #
@@ -136,6 +136,22 @@ trap proxy_off EXIT
 # -----------------------------------------------------------------------------
 # Étapes propres à cette VM
 # -----------------------------------------------------------------------------
+# Ajoute les clés de files/profadmin/authorized_keys sans retirer les autres.
+authorize_teacher_keys() {
+    local home auth key
+    home="$(getent passwd "$TEACHER" | cut -d: -f6)"
+    auth="$home/.ssh/authorized_keys"
+    install -d -m 0700 -o "$TEACHER" -g "$TEACHER" "$home/.ssh"
+    touch "$auth"
+    while IFS= read -r key; do
+        [[ "$key" == ssh-* ]] || continue
+        grep -qxF -- "$key" "$auth" || printf '%s\n' "$key" >> "$auth"
+    done < "$SCRIPT_DIR/files/profadmin/authorized_keys"
+    chown "$TEACHER:$TEACHER" "$auth"
+    chmod 0600 "$auth"
+    success "Clés SSH de $TEACHER autorisées."
+}
+
 create_teacher() {
     local uid="${PROFADMIN_UID:-}"
     # L'UID 990 par défaut de profadmin-init.sh est pris par Debian 13
@@ -151,6 +167,7 @@ create_teacher() {
         fi
     fi
     PROFADMIN_UID="$uid" bash "$SCRIPT_DIR/profadmin-init.sh"
+    authorize_teacher_keys
 }
 
 write_version_and_issue() {
