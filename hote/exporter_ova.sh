@@ -122,6 +122,10 @@ info "Clonage de $SOURCE_VM..."
 info "Démarrage du clone..."
 "$VBOX" startvm "$CLONE" --type headless
 wait_until 180 vm_ssh true || die "Pas de réponse SSH du clone."
+# SSH répond avant la fin du démarrage : sans cette attente, la recette peut
+# trouver Docker encore en train de démarrer. Un service en échec ne bloque pas
+# ici, la recette le signale.
+vm_ssh 'systemctl is-system-running --wait' >/dev/null 2>&1 || true
 # La bannière n'est à jour qu'une fois le réseau monté.
 wait_until 60 vm_ssh "grep -q '[0-9]\\.[0-9]*/[0-9]' /etc/issue" || warn "Bannière sans adresse."
 

@@ -71,6 +71,7 @@ Contrôles → clone → réglages → démarrage → copie des scripts → rece
 - `ssh.exe` : la redirection de port NAT écoute sur le `localhost` de Windows.
 - La réussite de la préparation se lit sur l'état de la VM : la connexion SSH est coupée avant la fin.
 - Port `2223`, pour ne pas gêner une redirection `2222` existante.
+- Attente de la fin du démarrage (`systemctl is-system-running --wait`) : SSH répond avant que Docker soit prêt.
 - Scripts copiés dans `/run/export` (en mémoire) : ils ne restent pas dans l’image.
 - Clone placé hors de tout groupe VirtualBox avant l’export.
 
