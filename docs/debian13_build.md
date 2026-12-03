@@ -49,6 +49,11 @@ La VM répond au cahier des charges « VM Debian » (décembre 2026) : une VM en
 Les clés publiques de `files/profadmin/authorized_keys` sont autorisées pour
 `profadmin`. Elles restent dans le `.ova`.
 
+Le compte est créé sans mot de passe. Connecté avec une clé, définir le premier
+par `sudo passwd profadmin` : c’est la seule commande autorisée sans mot de
+passe (`/etc/sudoers.d/profadmin-passwd`). Qui détient une clé peut donc choisir
+ce mot de passe, puis devenir `root`.
+
 Variables facultatives : `PROFADMIN_PASS_HASH` (`openssl passwd -6`), `PROFADMIN_SSH_KEY`, `PROFADMIN_UID`.
 
 ### Exemples d'utilisation

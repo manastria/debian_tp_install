@@ -152,6 +152,20 @@ authorize_teacher_keys() {
     success "Clés SSH de $TEACHER autorisées."
 }
 
+# Le compte est créé verrouillé : « passwd » refuserait de lui donner un premier
+# mot de passe. Cette règle permet « sudo passwd profadmin », et rien d'autre,
+# sans mot de passe. Le fichier est lu après sudoers.d/profadmin : la dernière
+# règle qui correspond l'emporte.
+allow_teacher_passwd() {
+    local rule="/etc/sudoers.d/${TEACHER}-passwd" tmp
+    tmp="$(mktemp)"
+    echo "$TEACHER ALL=(root) NOPASSWD: /usr/bin/passwd $TEACHER" > "$tmp"
+    visudo -cf "$tmp" >/dev/null || die "Règle sudo invalide."
+    install -m 0440 -o root -g root "$tmp" "$rule"
+    rm -f "$tmp"
+    success "$TEACHER peut lancer « sudo passwd $TEACHER » sans mot de passe."
+}
+
 create_teacher() {
     local uid="${PROFADMIN_UID:-}"
     # L'UID 990 par défaut de profadmin-init.sh est pris par Debian 13
@@ -168,6 +182,7 @@ create_teacher() {
     fi
     PROFADMIN_UID="$uid" bash "$SCRIPT_DIR/profadmin-init.sh"
     authorize_teacher_keys
+    allow_teacher_passwd
 }
 
 write_version_and_issue() {

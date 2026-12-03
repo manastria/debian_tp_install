@@ -135,6 +135,7 @@ check_accounts() {
     section "Comptes et SSH"
     check "$STUDENT dans le groupe sudo"      in_group "$STUDENT" sudo
     check "profadmin existe"                  id profadmin
+    check "profadmin peut définir son mot de passe" contains 'NOPASSWD: /usr/bin/passwd profadmin' sudo -l -U profadmin
     check "clés SSH de profadmin"             grep -q "^ssh-" "$(getent passwd profadmin | cut -d: -f6)/.ssh/authorized_keys"
     check "connexion SSH de root interdite"   contains '^permitrootlogin no$' sshd -T
     check "$STUDENT dans le groupe docker"    in_group "$STUDENT" docker
