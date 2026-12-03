@@ -1,0 +1,27 @@
+# Technitium DNS Server : DNS et DHCP des activités.
+#
+# L'image est déjà dans la VM, aucun téléchargement n'est nécessaire.
+#
+#   Démarrer :  sudo docker compose up -d
+#   Arrêter  :  sudo docker compose stop
+#   Journaux :  sudo docker compose logs -f
+#
+# Interface web : http://ADRESSE_DE_LA_VM:5380
+#
+# C'est la seule source du numéro de version (lu par install_docker_technitium.sh).
+services:
+  technitium:
+    image: technitium/dns-server:15.6.2
+    container_name: technitium
+    # Le conteneur utilise directement les cartes réseau de la VM :
+    # indispensable pour le DHCP, dont les premières trames sont en diffusion.
+    network_mode: host
+    # Ne jamais chercher l'image sur Internet.
+    pull_policy: never
+    # Ne redémarre jamais seul : un seul serveur DHCP par réseau.
+    restart: "no"
+    volumes:
+      - config:/etc/dns
+
+volumes:
+  config:
