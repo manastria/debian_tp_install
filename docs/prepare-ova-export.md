@@ -191,6 +191,10 @@ Le script est linéaire, pas organisé en `main()` : il est prévu pour être **
 | `dd`, `find`, `truncate` (coreutils, findutils) | — | Zerofill et purge des journaux |
 | `make_rclocal.sh` + `rc.local` | — | Installation du relais quand il manque ; facultatif si le relais est déjà posé |
 
+### Core dumps : ne pas chercher `core.*` sur tout le disque
+
+Jusqu'en décembre 2026, l'étape 2 lançait `find / -xdev -name 'core' -o -name 'core.*' -delete`. `-delete` ne s'appliquant qu'à `core.*`, la commande supprimait des fichiers légitimes : module `c2port/core.ko.xz`, `certifi/core.py` et `idna/core.py` de Python, pages de manuel `core.5.gz`. Seuls `/var/lib/systemd/coredump` et les fichiers nommés exactement `core` sous `/root` et `/home` sont désormais visés. Les images exportées avant ce correctif ont pu perdre ces fichiers : `sudo apt install --reinstall` des paquets concernés les rend.
+
 ### Points d'extension
 
 **Ajouter une étape de nettoyage** : suivre l'idiome `run`, qui gère seul le mode dry-run.
