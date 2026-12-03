@@ -23,14 +23,11 @@ Le script tourne sur le poste, pas dans la VM. Il pilote `VBoxManage.exe` et `ss
 |---|---|---|
 | WSL et VirtualBox pour Windows | Pilotage | `"/mnt/c/Program Files/Oracle/VirtualBox/VBoxManage.exe" --version` |
 | Clé SSH autorisée pour `sysadmin` | Commandes dans le clone | `ssh.exe -i <clé> …` |
-| `/etc/sudoers.d/zz-labo-dev` | `sudo` sans mot de passe | `sudo -n true` |
+| Mot de passe de `sysadmin` | `sudo` dans le clone (variable `VM_MDP`, défaut `netlab123`) | `sudo -v` |
 
-Règle à créer sur la VM de mise au point (elle est retirée à l'export) :
-
-```bash
-echo 'sysadmin ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/zz-labo-dev
-sudo chmod 440 /etc/sudoers.d/zz-labo-dev
-```
+La VM de mise au point garde un `sudo` avec mot de passe, comme celle des
+étudiants. Le script crée `/etc/sudoers.d/zz-labo-dev` dans le clone seulement,
+et la préparation la retire avant l’export.
 
 ### Syntaxe
 

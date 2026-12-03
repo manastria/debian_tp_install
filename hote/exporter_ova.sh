@@ -19,8 +19,10 @@
 #     La version X.Y est lue dans /etc/vm-version.
 #
 #     Le clone doit être accessible en SSH avec la clé indiquée (compte
-#     sysadmin) et sysadmin doit avoir sudo sans mot de passe (règle
-#     /etc/sudoers.d/zz-labo-dev, retirée avant l'export).
+#     sysadmin). La VM source garde un sudo avec mot de passe : le script se
+#     donne un sudo sans mot de passe dans le clone seulement (règle
+#     /etc/sudoers.d/zz-labo-dev, retirée avant l'export). Le mot de passe de
+#     sysadmin est lu dans la variable VM_MDP (défaut : netlab123).
 #
 # OPTIONS
 #     --cle CHEMIN     Clé privée, chemin Windows
@@ -126,6 +128,9 @@ wait_until 180 vm_ssh true || die "Pas de réponse SSH du clone."
 # trouver Docker encore en train de démarrer. Un service en échec ne bloque pas
 # ici, la recette le signale.
 vm_ssh 'systemctl is-system-running --wait' >/dev/null 2>&1 || true
+# sudo sans mot de passe dans le clone, le temps de l'export.
+printf '%s\n' "${VM_MDP:-netlab123}" | vm_ssh "sudo -S -p '' sh -c 'umask 227 && echo \"sysadmin ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/zz-labo-dev'" \
+    || die "sudo refusé dans le clone : vérifier VM_MDP."
 # La bannière n'est à jour qu'une fois le réseau monté.
 wait_until 60 vm_ssh "grep -q '[0-9]\\.[0-9]*/[0-9]' /etc/issue" || warn "Bannière sans adresse."
 
