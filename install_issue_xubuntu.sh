@@ -3,7 +3,7 @@
 # Objectif : afficher les adresses IP sur les consoles texte (Ctrl+Alt+F1 à F6)
 #            sans ouvrir de session, via /etc/issue
 # Auteur   : Manastria
-# Usage    : sudo ./install_issue_xubuntu.sh [--uninstall]
+# Usage    : sudo ./install_issue_xubuntu.sh [--masquer-virtuelles] [--uninstall]
 #
 # Fonctionnement :
 #   Un script dispatcher NetworkManager (/etc/NetworkManager/dispatcher.d/90-login-info)
@@ -15,8 +15,16 @@
 #   Le hostname est déjà affiché par l'escape \n de /etc/issue.
 #   Remplace install_issue.sh (ifupdown, Debian) sur Xubuntu.
 #
+#   Une unité systemd (login-info-boot.service) le lance aussi à chaque
+#   démarrage : sans elle, une VM démarrée sur un réseau sans DHCP garderait
+#   à l'écran les adresses de sa session précédente.
+#
+# Options :
+#   --masquer-virtuelles  Ne pas afficher les interfaces Docker (docker0, br-…).
+#   --uninstall           Retire le dispatcher, l'unité et restaure /etc/issue.
+#
 # Prérequis :
-#   - Xubuntu 24.04+ géré par NetworkManager
+#   - Xubuntu 24.04+ ou Debian 13, géré par NetworkManager
 #   - Exécution en root (le script se relance via sudo)
 #
 # Remarques :
@@ -62,10 +70,12 @@ die()     { error "$*"; exit 1; }
 # Arguments
 # ---------------------------------------------------------------------------
 UNINSTALL=0
+HIDE_VIRTUAL=0
 for arg in "$@"; do
     case "$arg" in
         --uninstall) UNINSTALL=1 ;;
-        *) die "Option inconnue : $arg (usage : $0 [--uninstall])" ;;
+        --masquer-virtuelles) HIDE_VIRTUAL=1 ;;
+        *) die "Option inconnue : $arg (usage : $0 [--masquer-virtuelles] [--uninstall])" ;;
     esac
 done
 
@@ -75,6 +85,7 @@ done
 HOOK="/etc/NetworkManager/dispatcher.d/90-login-info"
 ISSUE="/etc/issue"
 ISSUE_STD="/etc/issue.std"
+BOOT_UNIT="/etc/systemd/system/login-info-boot.service"
 
 # Reliquats des anciennes versions (affichage LightDM)
 BG_FILE="/usr/share/backgrounds/login-info.png"
@@ -103,6 +114,8 @@ echo ""
 if [[ "$UNINSTALL" -eq 1 ]]; then
     info "Désinstallation..."
     rm -f "$HOOK"
+    systemctl disable login-info-boot.service >/dev/null 2>&1 || true
+    rm -f "$BOOT_UNIT"
     cleanup_legacy_greeter
     if [[ -f "$ISSUE_STD" ]]; then
         mv -f "$ISSUE_STD" "$ISSUE"
@@ -242,9 +255,30 @@ agetty_bin="$(command -v agetty || true)"
 exit 0
 HOOK_EOF
 
+if [[ "$HIDE_VIRTUAL" -eq 1 ]]; then
+    sed -i "s/^EXCLUDE_IFACES=.*/EXCLUDE_IFACES='^(lo|veth|tun|tap|docker|br-)'/" "$HOOK"
+fi
+
 chown root:root "$HOOK"
 chmod 755 "$HOOK"
 success "$HOOK installé."
+
+cat > "$BOOT_UNIT" <<EOF
+[Unit]
+Description=Adresses IP sur la console : remise à jour au démarrage
+After=NetworkManager.service
+Before=getty.target getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecStart=$HOOK "" up
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable login-info-boot.service >/dev/null 2>&1 || die "Activation de login-info-boot.service impossible."
+success "login-info-boot.service activé."
 
 # ---------------------------------------------------------------------------
 # ÉTAPE 3 — Première génération
