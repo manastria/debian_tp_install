@@ -267,8 +267,10 @@ run "Suppression du cache thumbnails et caches utilisateurs" '
 run "Suppression du cache man-db" \
     "rm -rf /var/cache/man/* 2>/dev/null || true"
 
+# Jamais « find / -name 'core.*' » : cela supprime des modules du noyau et des
+# bibliothèques Python (core.ko.xz, certifi/core.py, idna/core.py…).
 run "Suppression des fichiers core dump" \
-    "find / -xdev -name 'core' -o -name 'core.*' -delete 2>/dev/null || true"
+    "rm -rf /var/lib/systemd/coredump/* 2>/dev/null || true; find /root /home -xdev -type f -name core -delete 2>/dev/null || true"
 
 #===============================================================================
 #  3. PURGE DES HISTORIQUES SHELL (tous les utilisateurs)
