@@ -7,7 +7,7 @@
 > Paragraphe de rappel, à coller tel quel dans le mémo.
 
 
-`install_base_debian13.sh` pose le socle de la VM Debian 13 : mise à jour complète, outils de diagnostic (`ping`, `ip`, `ss`, `dig`, `tcpdump`, `traceroute`, `curl`), `nano`, manuels, complétion, clavier français, fuseau Europe/Paris, `sudo` pour le compte étudiant et connexion SSH de `root` interdite. Il ne bascule **pas** le réseau vers NetworkManager (voir `install_network-manager.sh`) et n'installe ni Docker ni serveur. Option utile : `-u NOM` si le compte étudiant n'est pas `sysadmin`.
+`install_base_debian13.sh` pose le socle de la VM Debian 13 : mise à jour complète, outils de diagnostic (`ping`, `ip`, `ss`, `dig`, `tcpdump`, `traceroute`, `curl`), les éditeurs `nano` et `micro`, manuels, complétion, clavier français, fuseau Europe/Paris, `sudo` pour le compte étudiant et connexion SSH de `root` interdite. Il ne bascule **pas** le réseau vers NetworkManager (voir `install_network-manager.sh`) et n'installe ni Docker ni serveur. Option utile : `-u NOM` si le compte étudiant n'est pas `sysadmin`.
 
 ---
 
@@ -65,6 +65,7 @@ su -
 ### Détail des choix techniques
 
 - `--no-install-recommends` : la VM doit rester légère.
+- `micro` (ajouté le 6 décembre 2026) : c'est l'éditeur des consignes des cours qui précèdent le cours `vi` (036 dans le dépôt `cours_astro`) ; `vi` (`vim.tiny`, installé d'office) le remplace ensuite. Le paquet se déclare comme `editor` avec la priorité 40, comme `nano` : en mode automatique, `editor` reste `nano`, et `micro` devient un choix de `update-alternatives --config editor`.
 - SSH réglé par un fichier de `sshd_config.d` : la première valeur lue l'emporte, le fichier du paquet reste intact.
 - Groupe `sudo` plutôt que les groupes `adminpwd`/`admins` de `configure-sudo.sh` : c'est celui que les étudiants retrouvent partout.
 

@@ -147,7 +147,7 @@ check_accounts() {
 check_tools() {
     section "Outils"
     local cmd
-    for cmd in ping ip ss dig tcpdump traceroute curl nano man nmtui docker; do
+    for cmd in ping ip ss dig tcpdump traceroute curl nano micro vi man nmtui docker; do
         check "$cmd" command -v "$cmd"
     done
     check "docker compose"                    docker compose version

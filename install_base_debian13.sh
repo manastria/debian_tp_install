@@ -8,9 +8,9 @@
 #
 # DESCRIPTION
 #     Met le système à jour (apt-get full-upgrade), installe les outils de
-#     diagnostic et de travail en console, règle le clavier français et le
-#     fuseau Europe/Paris, donne sudo au compte étudiant et interdit la
-#     connexion SSH directe de root.
+#     diagnostic et de travail en console (dont les éditeurs nano et micro),
+#     règle le clavier français et le fuseau Europe/Paris, donne sudo au
+#     compte étudiant et interdit la connexion SSH directe de root.
 #
 #     NetworkManager est installé ici sans ses paquets recommandés (ni Wi-Fi,
 #     ni modem) ; la bascule du réseau reste faite par
@@ -48,6 +48,7 @@ readonly PACKAGES=(
     iputils-ping iproute2 bind9-dnsutils      # ping, ip, ss, dig
     tcpdump traceroute curl ca-certificates
     nano man-db manpages bash-completion
+    micro                                     # éditeur des cours avant le cours vi (036)
     git yadm                                  # dotfiles
 )
 readonly SSHD_SNIPPET="/etc/ssh/sshd_config.d/10-tp.conf"
