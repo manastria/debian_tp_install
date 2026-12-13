@@ -197,7 +197,7 @@ Jusqu'en décembre 2026, l'étape 2 lançait `find / -xdev -name 'core' -o -name
 
 ### Homes des comptes système (`profadmin`)
 
-Le compte `profadmin` a un UID inférieur à 1000 (990 par défaut) pour ne pas apparaître sur l'écran de connexion ; son home est donc `/var/lib/profadmin`, hors de `/home`. Jusqu'en décembre 2026, les caches (`.cache`, `.wget-hsts`, `.lesshst`, `.viminfo`, `.python_history`) n'étaient supprimés que sous `/home` et `/root` : ceux de `profadmin` partaient dans le `.ova`. La fonction `interactive_homes` liste maintenant les homes de tous les comptes dont le shell figure dans `/etc/shells` (hors `nologin` et `false`), et les étapes 2 (caches, core dumps) la parcourent. Le masquage de `profadmin` n'est pas touché. L'historique `.zhistory` (zsh des dotfiles) s'ajoute à ceux de l'étape 3.
+Le compte `profadmin` a un UID inférieur à 1000 (990 par défaut) pour ne pas apparaître sur l'écran de connexion ; son home est donc `/var/lib/profadmin`, hors de `/home`. Jusqu'en décembre 2026, les caches (`.cache`, `.wget-hsts`, `.lesshst`, `.viminfo`, `.python_history`) n'étaient supprimés que sous `/home` et `/root` : ceux de `profadmin` partaient dans le `.ova`. La fonction `interactive_homes` liste maintenant les homes de tous les comptes dont le shell figure dans `/etc/shells` (hors `nologin` et `false`), et les étapes 2 (caches, core dumps) la parcourent. Le masquage de `profadmin` n'est pas touché. L'historique `.zhistory` (zsh des dotfiles) s'ajoute à ceux de l'étape 3, et les `.zcompdump-<hôte>` (cache de complétion zsh, dont le nom garde l'ancien nom d'hôte) sont supprimés avec les caches ; le `.zcompdump` neutre est conservé.
 
 ### Points d'extension
 
