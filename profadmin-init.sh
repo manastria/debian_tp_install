@@ -18,9 +18,8 @@
 #   PROFADMIN_SUDO_NOPASSWD 1 pour sudo sans mot de passe (defaut : 0)
 #   PROFADMIN_DOTFILES      1 pour installer ou mettre a jour les dotfiles avec
 #                           yadm (defaut : 1 ; 0 = ne pas y toucher)
-#   PROFADMIN_DOTFILES_BRANCH  branche a cloner si le compte n'a pas encore de
-#                           depot yadm (defaut : branche publiee). Un depot
-#                           existant garde sa branche et suit son amont.
+#   PROFADMIN_DOTFILES_BRANCH  branche des dotfiles (defaut : master). Un depot
+#                           yadm existant est bascule sur cette branche.
 
 set -euo pipefail
 

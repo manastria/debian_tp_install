@@ -44,7 +44,7 @@ La VM répond au cahier des charges « VM Debian » (décembre 2026) : une VM en
 |---|---|---|---|
 | `--version` | `X.Y` | `1.0` | Version affichée sur la console et dans le nom du `.ova` |
 | `--proxy` | URL | aucun | Proxy HTTP, pendant la fabrication seulement |
-| `--branche-dotfiles` | branche | branche publiée | Branche de `manastria/dotfile` |
+| `--branche-dotfiles` | branche | `master` | Branche de `manastria/dotfile` |
 
 Les clés publiques de `files/profadmin/authorized_keys` sont autorisées pour
 `profadmin`. Elles restent dans le `.ova`.

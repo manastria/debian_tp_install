@@ -38,7 +38,7 @@
 #                          Défaut : 1.0.
 #     --proxy URL          Proxy HTTP de sortie (ex. http://172.16.0.1:3128),
 #                          utilisé pendant la fabrication seulement.
-#     --branche-dotfiles B Branche des dotfiles. Défaut : branche publiée.
+#     --branche-dotfiles B Branche des dotfiles. Défaut : master.
 #     -h, --help           Affiche cette aide et quitte.
 #
 # EXAMPLES
@@ -182,7 +182,7 @@ create_teacher() {
         fi
     fi
     # Dotfiles à l'étape 6, avec --branche-dotfiles : profadmin-init.sh ne doit
-    # pas les cloner avant, sur la branche publiée.
+    # pas les cloner avant, sur la branche par défaut.
     PROFADMIN_DOTFILES=0 PROFADMIN_UID="$uid" bash "$SCRIPT_DIR/profadmin-init.sh"
     authorize_teacher_keys
     allow_teacher_passwd
