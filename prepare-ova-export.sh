@@ -182,6 +182,22 @@ remove_legacy_hostname_mechanism() {
     log_ok "Ancien mécanisme retiré"
 }
 
+# Répertoires personnels des comptes qui ouvrent un shell (root, sysadmin,
+# profadmin…). Ne pas se contenter de /home et /root : un compte système
+# (UID < 1000, masqué de l'écran de connexion) a son home hors de /home, par
+# exemple /var/lib/profadmin, et y accumule historique, caches et clés.
+# Les comptes de service (shell nologin ou false, ou absent de /etc/shells,
+# comme « sync » dont le home est /bin) sont écartés : on ne nettoie pas /bin.
+interactive_homes() {
+    local home shell
+    while IFS=: read -r _ _ _ _ _ home shell; do
+        [[ -d "$home" && "$home" != "/" ]] || continue
+        case "$shell" in */nologin|*/false|"") continue ;; esac
+        grep -qxF "$shell" /etc/shells 2>/dev/null || continue
+        echo "$home"
+    done < /etc/passwd | sort -u
+}
+
 # ── Vérifications ─────────────────────────────────────────────────────────────
 if [[ $EUID -ne 0 ]]; then
     echo -e "${RED}Ce script doit être exécuté en root (sudo).${NC}"
@@ -255,13 +271,13 @@ run "Nettoyage de /tmp et /var/tmp" \
     "rm -rf /tmp/* /tmp/.* /var/tmp/* /var/tmp/.* 2>/dev/null || true"
 
 run "Suppression du cache thumbnails et caches utilisateurs" '
-    find /home /root -type d -name ".cache" -exec rm -rf {} + 2>/dev/null || true
-    find /home /root -type d -name ".thumbnails" -exec rm -rf {} + 2>/dev/null || true
-    find /home /root -name ".wget-hsts" -delete 2>/dev/null || true
-    find /home /root -name ".lesshst" -delete 2>/dev/null || true
-    find /home /root -name ".viminfo" -delete 2>/dev/null || true
-    find /home /root -name ".python_history" -delete 2>/dev/null || true
-    find /home /root -name ".sudo_as_admin_successful" -delete 2>/dev/null || true
+    while IFS= read -r h; do
+        find "$h" -xdev -type d -name ".cache" -exec rm -rf {} + 2>/dev/null || true
+        find "$h" -xdev -type d -name ".thumbnails" -exec rm -rf {} + 2>/dev/null || true
+        find "$h" -xdev -type f \( -name ".wget-hsts" -o -name ".lesshst" \
+            -o -name ".viminfo" -o -name ".python_history" \
+            -o -name ".sudo_as_admin_successful" \) -delete 2>/dev/null || true
+    done < <(interactive_homes)
 '
 
 run "Suppression du cache man-db" \
@@ -270,7 +286,7 @@ run "Suppression du cache man-db" \
 # Jamais « find / -name 'core.*' » : cela supprime des modules du noyau et des
 # bibliothèques Python (core.ko.xz, certifi/core.py, idna/core.py…).
 run "Suppression des fichiers core dump" \
-    "rm -rf /var/lib/systemd/coredump/* 2>/dev/null || true; find /root /home -xdev -type f -name core -delete 2>/dev/null || true"
+    "rm -rf /var/lib/systemd/coredump/* 2>/dev/null || true; while IFS= read -r h; do find \"\$h\" -xdev -type f -name core -delete 2>/dev/null || true; done < <(interactive_homes)"
 
 #===============================================================================
 #  3. PURGE DES HISTORIQUES SHELL (tous les utilisateurs)
@@ -287,7 +303,7 @@ run "Purge des historiques bash et zsh (tous les utilisateurs)" '
     # Chaque utilisateur avec un home
     while IFS=: read -r _ _ uid _ _ home _; do
         [[ -d "$home" ]] || continue
-        for f in "$home/.bash_history" "$home/.zsh_history" "$home/.history"; do
+        for f in "$home/.bash_history" "$home/.zsh_history" "$home/.zhistory" "$home/.history"; do
             rm -f "$f" 2>/dev/null || true
         done
     done < /etc/passwd
