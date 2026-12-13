@@ -101,12 +101,15 @@ for d in bin scripts .config; do
 done
 
 # --- 6. Profil shell : PATH propre au compte uniquement ---------------------
-# Avec les dotfiles (PROFADMIN_DOTFILES=1), le .bashrc du depot yadm met deja
+# Quand yadm gere le home (dotfiles demandes ici, ou depot yadm deja present,
+# par exemple installe par debian13_build.sh), le .bashrc du depot met deja
 # ~/bin dans le PATH : ne rien ajouter, sinon le bloc se retrouverait dans un
 # fichier suivi par yadm (« yadm status » sale, conflit possible au prochain pull).
 PROFILE_MARK="# >>> profadmin >>>"
 BASHRC="${USER_HOME}/.bashrc"
-if [[ "$DOTFILES" != "1" ]] && { [[ ! -f "$BASHRC" ]] || ! grep -qF "$PROFILE_MARK" "$BASHRC"; }; then
+YADM_REPO="${USER_HOME}/.local/share/yadm/repo.git"
+if [[ "$DOTFILES" != "1" && ! -d "$YADM_REPO" ]] \
+    && { [[ ! -f "$BASHRC" ]] || ! grep -qF "$PROFILE_MARK" "$BASHRC"; }; then
     {
         echo "$PROFILE_MARK"
         echo 'case ":$PATH:" in *":$HOME/bin:"*) ;; *) PATH="$HOME/bin:$PATH" ;; esac'
