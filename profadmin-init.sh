@@ -108,6 +108,12 @@ done
 PROFILE_MARK="# >>> profadmin >>>"
 BASHRC="${USER_HOME}/.bashrc"
 YADM_REPO="${USER_HOME}/.local/share/yadm/repo.git"
+# Retire le bloc laisse par une ancienne version (rejeu de la fabrication) :
+# il rend le .bashrc suivi par yadm « modifie ».
+if [[ -d "$YADM_REPO" && -f "$BASHRC" ]] && grep -qF "$PROFILE_MARK" "$BASHRC"; then
+    sed -i '/^# >>> profadmin >>>$/,/^# <<< profadmin <<<$/d' "$BASHRC"
+    log "bloc PATH retire du .bashrc (gere par yadm)."
+fi
 if [[ "$DOTFILES" != "1" && ! -d "$YADM_REPO" ]] \
     && { [[ ! -f "$BASHRC" ]] || ! grep -qF "$PROFILE_MARK" "$BASHRC"; }; then
     {
