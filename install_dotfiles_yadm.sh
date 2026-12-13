@@ -111,6 +111,20 @@ as_user() {
     ( cd "$home" && runuser -u "$user" -- env HOME="$home" USER="$user" LOGNAME="$user" "$@" )
 }
 
+# Une bascule de branche s'arrête si un fichier que la branche cible suit existe
+# dans le HOME sans être suivi par la branche actuelle (.profile de Debian, par
+# exemple). Comme au clonage, ces fichiers sont remplacés par ceux du dépôt, mais
+# l'ancien est gardé sous « <nom>.avant-<branche> » plutôt que supprimé.
+set_aside_untracked() {
+    local user="$1" home="$2" target="$3" f
+    while IFS= read -r f; do
+        [ -f "$home/$f" ] || continue
+        as_user "$user" yadm ls-files --error-unmatch -- "$f" >/dev/null 2>&1 && continue
+        as_user "$user" mv -- "$home/$f" "$home/$f.avant-$target" \
+            && info "$user : $f mis de côté ($f.avant-$target)."
+    done < <(as_user "$user" yadm ls-tree -r --name-only "origin/$target" 2>/dev/null)
+}
+
 apply_dotfiles() {
     local user="$1" home target current
     home="$(getent passwd "$user" | cut -d: -f6)"
@@ -123,6 +137,7 @@ apply_dotfiles() {
         current="$(as_user "$user" yadm rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
         if [ -n "$current" ] && [ "$current" != "$target" ]; then
             info "$user : branche $current -> $target."
+            set_aside_untracked "$user" "$home" "$target"
             as_user "$user" yadm checkout --quiet "$target" \
                 || warn "$user : bascule sur « $target » impossible (modifications locales ?)."
         fi
@@ -137,7 +152,12 @@ apply_dotfiles() {
 
     as_user "$user" yadm submodule update --init --recursive --depth 1 --quiet \
         || warn "$user : sous-modules zsh incomplets (sans effet sur bash)."
-    success "$user : dotfiles appliqués ($(as_user "$user" yadm log -1 --format='%h du %cs'))."
+    current="$(as_user "$user" yadm rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
+    if [ "$current" != "$target" ]; then
+        warn "$user : reste sur « ${current:-?} », pas sur « $target » : dotfiles non à jour."
+        return 1
+    fi
+    success "$user : dotfiles à jour sur $target ($(as_user "$user" yadm log -1 --format='%h du %cs'))."
 }
 
 main() {
@@ -145,11 +165,12 @@ main() {
     echo -e "\n${BOLD}=== Dotfiles ===${RESET}\n"
     command -v yadm >/dev/null 2>&1 || die "yadm absent : lancer install_base_debian13.sh."
     [ "${#USERS[@]}" -gt 0 ] || die "Indiquer au moins un compte avec -u NOM."
-    local user
+    local user failed=0
     for user in "${USERS[@]}"; do
         id "$user" >/dev/null 2>&1 || die "Compte inexistant : $user"
-        apply_dotfiles "$user"
+        apply_dotfiles "$user" || failed=1
     done
+    return "$failed"
 }
 
 main
