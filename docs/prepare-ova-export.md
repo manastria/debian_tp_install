@@ -19,8 +19,8 @@ Un template exporté en OVA doit être générique : deux VM issues du même fic
 | Étape | Contenu |
 |---|---|
 | 1/6 | Cache APT, paquets orphelins, listes de dépôts |
-| 2/6 | Journaux systemd et `/var/log`, `/tmp`, caches utilisateurs, core dumps |
-| 3/6 | Historiques bash et zsh de **tous** les utilisateurs |
+| 2/6 | Journaux systemd et `/var/log`, `/tmp`, caches des comptes qui ouvrent un shell (dont `profadmin`), core dumps |
+| 3/6 | Historiques bash et zsh (`.bash_history`, `.zsh_history`, `.zhistory`) de **tous** les utilisateurs |
 | 4/6 | `machine-id`, baux DHCP, règles udev réseau |
 | 5/6 | Armement de la réinitialisation au premier démarrage (nom d'hôte + clés SSH) |
 | 6/6 | Zerofill de l'espace libre |
@@ -194,6 +194,10 @@ Le script est linéaire, pas organisé en `main()` : il est prévu pour être **
 ### Core dumps : ne pas chercher `core.*` sur tout le disque
 
 Jusqu'en décembre 2026, l'étape 2 lançait `find / -xdev -name 'core' -o -name 'core.*' -delete`. `-delete` ne s'appliquant qu'à `core.*`, la commande supprimait des fichiers légitimes : module `c2port/core.ko.xz`, `certifi/core.py` et `idna/core.py` de Python, pages de manuel `core.5.gz`. Seuls `/var/lib/systemd/coredump` et les fichiers nommés exactement `core` sous `/root` et `/home` sont désormais visés. Les images exportées avant ce correctif ont pu perdre ces fichiers : `sudo apt install --reinstall` des paquets concernés les rend.
+
+### Homes des comptes système (`profadmin`)
+
+Le compte `profadmin` a un UID inférieur à 1000 (990 par défaut) pour ne pas apparaître sur l'écran de connexion ; son home est donc `/var/lib/profadmin`, hors de `/home`. Jusqu'en décembre 2026, les caches (`.cache`, `.wget-hsts`, `.lesshst`, `.viminfo`, `.python_history`) n'étaient supprimés que sous `/home` et `/root` : ceux de `profadmin` partaient dans le `.ova`. La fonction `interactive_homes` liste maintenant les homes de tous les comptes dont le shell figure dans `/etc/shells` (hors `nologin` et `false`), et les étapes 2 (caches, core dumps) la parcourent. Le masquage de `profadmin` n'est pas touché. L'historique `.zhistory` (zsh des dotfiles) s'ajoute à ceux de l'étape 3.
 
 ### Points d'extension
 
