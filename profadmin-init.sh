@@ -10,22 +10,30 @@
 #   PROFADMIN_USER          nom du compte            (defaut : profadmin)
 #   PROFADMIN_UID           UID systeme (< 1000)     (defaut : 990)
 #   PROFADMIN_HOME          repertoire personnel     (defaut : /var/lib/profadmin)
-#   PROFADMIN_PASS_HASH     hash du mot de passe (genere avec : openssl passwd -6)
+#   PROFADMIN_PASSWORD      mot de passe du compte   (defaut : netlab123, mot de
+#                           passe de laboratoire ; vide = ne pas toucher)
+#   PROFADMIN_PASS_HASH     hash du mot de passe (openssl passwd -6), prioritaire
+#                           sur PROFADMIN_PASSWORD
 #   PROFADMIN_SSH_KEY       cle publique SSH a autoriser (une ligne)
 #   PROFADMIN_SUDO_NOPASSWD 1 pour sudo sans mot de passe (defaut : 0)
-#   DOTFILES_URL            depot Git des dotfiles a cloner dans ~/dotfiles
-#   DOTFILES_INSTALL        script d'installation relatif au depot (defaut : install.sh)
+#   PROFADMIN_DOTFILES      1 pour installer ou mettre a jour les dotfiles avec
+#                           yadm (defaut : 1 ; 0 = ne pas y toucher)
+#   PROFADMIN_DOTFILES_BRANCH  branche a cloner si le compte n'a pas encore de
+#                           depot yadm (defaut : branche publiee). Un depot
+#                           existant garde sa branche et suit son amont.
 
 set -euo pipefail
 
 USER_NAME="${PROFADMIN_USER:-profadmin}"
 USER_UID="${PROFADMIN_UID:-990}"
 USER_HOME="${PROFADMIN_HOME:-/var/lib/${USER_NAME}}"
+PASSWORD="${PROFADMIN_PASSWORD-netlab123}"   # « - » et non « :- » : vide = ne pas toucher
 PASS_HASH="${PROFADMIN_PASS_HASH:-}"
 SSH_KEY="${PROFADMIN_SSH_KEY:-}"
 SUDO_NOPASSWD="${PROFADMIN_SUDO_NOPASSWD:-0}"
-DOTFILES_URL="${DOTFILES_URL:-}"
-DOTFILES_INSTALL="${DOTFILES_INSTALL:-install.sh}"
+DOTFILES="${PROFADMIN_DOTFILES:-1}"
+DOTFILES_BRANCH="${PROFADMIN_DOTFILES_BRANCH:-}"
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 
 log() { printf '[profadmin] %s\n' "$*"; }
 die() { printf '[profadmin] ERREUR : %s\n' "$*" >&2; exit 1; }
@@ -51,9 +59,15 @@ fi
 install -d -m 0750 -o "$USER_NAME" -g "$USER_NAME" "$USER_HOME"
 
 # --- 2. Mot de passe ---------------------------------------------------------
+# Mot de passe de laboratoire (netlab123, comme sysadmin) : il sert au depannage
+# sur place et a « sudo ». Rejoue a chaque execution, donc le script le remet
+# a netlab123 meme si quelqu'un l'a change ; PROFADMIN_PASSWORD="" l'en empeche.
 if [[ -n "$PASS_HASH" ]]; then
     log "definition du mot de passe a partir du hash fourni."
     usermod --password "$PASS_HASH" "$USER_NAME"
+elif [[ -n "$PASSWORD" ]]; then
+    log "definition du mot de passe de laboratoire."
+    echo "${USER_NAME}:${PASSWORD}" | chpasswd
 elif [[ "$(passwd -S "$USER_NAME" | awk '{print $2}')" == "L" ]]; then
     log "mot de passe verrouille : acces par cle SSH ou 'sudo -iu ${USER_NAME}' uniquement."
 fi
@@ -87,9 +101,12 @@ for d in bin scripts .config; do
 done
 
 # --- 6. Profil shell : PATH propre au compte uniquement ---------------------
+# Avec les dotfiles (PROFADMIN_DOTFILES=1), le .bashrc du depot yadm met deja
+# ~/bin dans le PATH : ne rien ajouter, sinon le bloc se retrouverait dans un
+# fichier suivi par yadm (« yadm status » sale, conflit possible au prochain pull).
 PROFILE_MARK="# >>> profadmin >>>"
 BASHRC="${USER_HOME}/.bashrc"
-if [[ ! -f "$BASHRC" ]] || ! grep -qF "$PROFILE_MARK" "$BASHRC"; then
+if [[ "$DOTFILES" != "1" ]] && { [[ ! -f "$BASHRC" ]] || ! grep -qF "$PROFILE_MARK" "$BASHRC"; }; then
     {
         echo "$PROFILE_MARK"
         echo 'case ":$PATH:" in *":$HOME/bin:"*) ;; *) PATH="$HOME/bin:$PATH" ;; esac'
@@ -117,20 +134,20 @@ if [[ -n "$SSH_KEY" ]]; then
     log "cle SSH autorisee."
 fi
 
-# --- 8. Dotfiles (facultatif) ------------------------------------------------
-if [[ -n "$DOTFILES_URL" ]]; then
-    command -v git >/dev/null || apt-get install -y git
-    TARGET="${USER_HOME}/dotfiles"
-    if [[ -d "${TARGET}/.git" ]]; then
-        log "mise a jour des dotfiles."
-        sudo -u "$USER_NAME" -H git -C "$TARGET" pull --ff-only
+# --- 8. Dotfiles (yadm) ------------------------------------------------------
+# L'environnement habituel de l'enseignant vit dans le home de profadmin, gere
+# par yadm. install_dotfiles_yadm.sh fait « yadm pull » si le depot existe,
+# « yadm clone » sinon, puis met a jour les sous-modules. Un echec (reseau
+# absent) n'arrete pas le script : le compte reste utilisable, a remettre a
+# jour plus tard par « sudo ./install_dotfiles_yadm.sh -u profadmin ».
+if [[ "$DOTFILES" == "1" ]]; then
+    command -v yadm >/dev/null 2>&1 || apt-get install -y yadm git
+    opts=(-u "$USER_NAME")
+    [[ -n "$DOTFILES_BRANCH" ]] && opts+=(--branch "$DOTFILES_BRANCH")
+    if bash "${SCRIPT_DIR}/install_dotfiles_yadm.sh" "${opts[@]}"; then
+        log "dotfiles a jour."
     else
-        log "clonage des dotfiles depuis ${DOTFILES_URL}."
-        sudo -u "$USER_NAME" -H git clone "$DOTFILES_URL" "$TARGET"
-    fi
-    if [[ -x "${TARGET}/${DOTFILES_INSTALL}" ]]; then
-        log "execution de ${DOTFILES_INSTALL}."
-        sudo -u "$USER_NAME" -H "${TARGET}/${DOTFILES_INSTALL}"
+        log "ATTENTION : dotfiles non mis a jour (reseau ?). Relancer : sudo ./install_dotfiles_yadm.sh -u ${USER_NAME}"
     fi
 fi
 

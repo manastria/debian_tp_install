@@ -276,7 +276,8 @@ run "Suppression du cache thumbnails et caches utilisateurs" '
         find "$h" -xdev -type d -name ".thumbnails" -exec rm -rf {} + 2>/dev/null || true
         find "$h" -xdev -type f \( -name ".wget-hsts" -o -name ".lesshst" \
             -o -name ".viminfo" -o -name ".python_history" \
-            -o -name ".sudo_as_admin_successful" \) -delete 2>/dev/null || true
+            -o -name ".sudo_as_admin_successful" \
+            -o -name ".zcompdump-*" \) -delete 2>/dev/null || true
     done < <(interactive_homes)
 '
 
