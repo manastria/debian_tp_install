@@ -25,10 +25,11 @@
 #     Lancer depuis un shell root (« su - » : sudo n'est pas encore installé)
 #     sur la console, ou détaché du terminal (nohup) en SSH.
 #
-#     Mot de passe de profadmin : le compte est créé verrouillé. Pour lui en
-#     donner un, définir PROFADMIN_PASS_HASH (openssl passwd -6) avant de
-#     lancer le script, ou « passwd profadmin » ensuite. PROFADMIN_SSH_KEY
-#     autorise une clé de plus que celles de files/profadmin/authorized_keys.
+#     Mot de passe de profadmin : netlab123, le mot de passe de laboratoire,
+#     comme sysadmin. Pour un autre, définir PROFADMIN_PASSWORD, ou
+#     PROFADMIN_PASS_HASH (openssl passwd -6), avant de lancer le script.
+#     PROFADMIN_SSH_KEY autorise une clé de plus que celles de
+#     files/profadmin/authorized_keys.
 #
 #     Idempotent : peut être relancé.
 #
@@ -152,10 +153,10 @@ authorize_teacher_keys() {
     success "Clés SSH de $TEACHER autorisées."
 }
 
-# Le compte est créé verrouillé : « passwd » refuserait de lui donner un premier
-# mot de passe. Cette règle permet « sudo passwd profadmin », et rien d'autre,
-# sans mot de passe. Le fichier est lu après sudoers.d/profadmin : la dernière
-# règle qui correspond l'emporte.
+# Cette règle permet « sudo passwd profadmin », et rien d'autre, sans mot de
+# passe : changer le mot de passe de laboratoire sans connaître l'ancien. Le
+# fichier est lu après sudoers.d/profadmin : la dernière règle qui correspond
+# l'emporte.
 allow_teacher_passwd() {
     local rule="/etc/sudoers.d/${TEACHER}-passwd" tmp
     tmp="$(mktemp)"
@@ -180,7 +181,9 @@ create_teacher() {
             done
         fi
     fi
-    PROFADMIN_UID="$uid" bash "$SCRIPT_DIR/profadmin-init.sh"
+    # Dotfiles à l'étape 6, avec --branche-dotfiles : profadmin-init.sh ne doit
+    # pas les cloner avant, sur la branche publiée.
+    PROFADMIN_DOTFILES=0 PROFADMIN_UID="$uid" bash "$SCRIPT_DIR/profadmin-init.sh"
     authorize_teacher_keys
     allow_teacher_passwd
 }

@@ -87,4 +87,5 @@ Autre dépôt de dotfiles : changer la constante `DOTFILES_URL` de `install_dotf
 ### Notes de maintenance
 
 - Les dotfiles sont réappliqués à chaque exécution, réseau requis ; sans réseau le script continue et signale l'échec.
+- Un script appelant qui installe lui-même les dotfiles (cas de `debian13_build.sh`, étape 6, avec son option de branche) passe `PROFADMIN_DOTFILES=0`, sinon le premier clonage se ferait sur la branche publiée avant la sienne.
 - Le script ne fait pas partie de `prepare-ova-export.sh` : lancer d'abord `profadmin-init.sh`, puis la préparation de l'export.

@@ -49,17 +49,17 @@ La VM répond au cahier des charges « VM Debian » (décembre 2026) : une VM en
 Les clés publiques de `files/profadmin/authorized_keys` sont autorisées pour
 `profadmin`. Elles restent dans le `.ova`.
 
-Le compte est créé sans mot de passe. Connecté avec une clé, définir le premier
-par `sudo passwd profadmin` : c’est la seule commande autorisée sans mot de
-passe (`/etc/sudoers.d/profadmin-passwd`). Qui détient une clé peut donc choisir
-ce mot de passe, puis devenir `root`.
+Le compte a le mot de passe de laboratoire `netlab123`, comme `sysadmin`. Il sert
+à dépanner sur place et à `sudo`. `sudo passwd profadmin` reste autorisé sans mot
+de passe (`/etc/sudoers.d/profadmin-passwd`) : qui détient une clé peut donc
+changer ce mot de passe, puis devenir `root`.
 
-Variables facultatives : `PROFADMIN_PASS_HASH` (`openssl passwd -6`), `PROFADMIN_SSH_KEY`, `PROFADMIN_UID`.
+Variables facultatives : `PROFADMIN_PASSWORD`, `PROFADMIN_PASS_HASH` (`openssl passwd -6`), `PROFADMIN_SSH_KEY`, `PROFADMIN_UID`.
 
 ### Exemples d'utilisation
 
 ```bash
-# Avec mot de passe pour le compte enseignant
+# Avec un autre mot de passe que netlab123 pour le compte enseignant
 export PROFADMIN_PASS_HASH="$(openssl passwd -6)"
 ./debian13_build.sh --version 1.0
 

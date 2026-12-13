@@ -28,7 +28,6 @@ Fabrication : [`debian13_build.sh`](debian13_build.md) puis
 
 - [`configure-sudo.sh`](configure-sudo.md) — groupes sudo de labo (`adminpwd` avec mot de passe, `admins` sans).
 - [`install_command-not-found.sh`](install_command-not-found.md) — installe `command-not-found` et reconstruit sa base de suggestions.
-- [`install_dotfiles_yadm.sh`](install_dotfiles_yadm.md) — clone ou met à jour les dotfiles (`yadm`) d'un ou plusieurs comptes.
 - [`install_eth0.sh`](install_eth0.md) — noms d'interfaces classiques (`eth0`) via `net.ifnames=0` dans GRUB, sur Debian.
 - [`install_issue_xubuntu.sh`](install_issue_xubuntu.md) — adresses IP sur les consoles texte (NetworkManager).
 - [`install_network-manager.sh`](install_network-manager.md) — bascule du réseau Debian d'ifupdown vers NetworkManager.
