@@ -11,11 +11,12 @@
 #     chaque compte, puis remplace les fichiers livrés par Debian (.bashrc,
 #     .profile) par ceux du dépôt.
 #
-#     Un compte qui a déjà un dépôt yadm est mis à jour (yadm pull).
+#     Un compte qui a déjà un dépôt yadm est basculé sur la branche voulue s'il
+#     est sur une autre (ancienne « main », « dev1 »…), puis mis à jour (yadm pull).
 #
 # OPTIONS
 #     -u, --user NOM   Compte à configurer. Répétable, obligatoire.
-#     --branch B       Branche à cloner. Défaut : branche publiée du dépôt.
+#     --branch B       Branche à suivre. Défaut : master.
 #     -h, --help       Affiche cette aide et quitte.
 #
 # EXAMPLES
@@ -37,6 +38,8 @@ set -euo pipefail
 # Constantes
 # -----------------------------------------------------------------------------
 readonly DOTFILES_URL="https://github.com/manastria/dotfile.git"
+# Branche publiée du dépôt (ex-« main », renommée le 13/12/2026).
+readonly DEFAULT_BRANCH="master"
 
 USERS=()
 BRANCH=""
@@ -109,17 +112,24 @@ as_user() {
 }
 
 apply_dotfiles() {
-    local user="$1" home
+    local user="$1" home target current
     home="$(getent passwd "$user" | cut -d: -f6)"
+    target="${BRANCH:-$DEFAULT_BRANCH}"
 
     if [ -d "$home/.local/share/yadm/repo.git" ]; then
         info "$user : dépôt déjà présent, mise à jour."
+        # --prune retire la branche distante « main » disparue lors du renommage.
+        as_user "$user" yadm fetch --prune --quiet origin || warn "$user : « yadm fetch » a échoué."
+        current="$(as_user "$user" yadm rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
+        if [ -n "$current" ] && [ "$current" != "$target" ]; then
+            info "$user : branche $current -> $target."
+            as_user "$user" yadm checkout --quiet "$target" \
+                || warn "$user : bascule sur « $target » impossible (modifications locales ?)."
+        fi
         as_user "$user" yadm pull --quiet || warn "$user : « yadm pull » a échoué."
     else
-        info "$user : clonage des dotfiles..."
-        local opts=(--no-bootstrap)
-        [ -n "$BRANCH" ] && opts+=(-b "$BRANCH")
-        as_user "$user" yadm clone "${opts[@]}" "$DOTFILES_URL" \
+        info "$user : clonage des dotfiles (branche $target)..."
+        as_user "$user" yadm clone --no-bootstrap -b "$target" "$DOTFILES_URL" \
             || die "$user : échec de « yadm clone »."
         # yadm n'écrase pas les fichiers déjà présents : on les remplace.
         as_user "$user" yadm checkout -- "$home" || die "$user : échec de « yadm checkout »."

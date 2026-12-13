@@ -7,7 +7,7 @@
 > Paragraphe de rappel, à coller tel quel dans le mémo.
 
 
-`install_dotfiles_yadm.sh` clone `manastria/dotfile` avec `yadm` pour chaque compte donné par `-u` et remplace les `.bashrc` et `.profile` de Debian par ceux du dépôt. Il ne change pas le shell de connexion et n'installe pas `zsh`. Options : `-u NOM` (répétable, obligatoire) et `--branch B`. Sans `--branch`, c'est la branche publiée du dépôt, qui peut être en retard sur la branche de développement.
+`install_dotfiles_yadm.sh` clone `manastria/dotfile` avec `yadm` pour chaque compte donné par `-u` et remplace les `.bashrc` et `.profile` de Debian par ceux du dépôt. Il ne change pas le shell de connexion et n'installe pas `zsh`. Options : `-u NOM` (répétable, obligatoire) et `--branch B`. Sans `--branch`, c'est `master`, la branche publiée du dépôt, qui peut être en retard sur la branche de développement (`dev1`). Un compte déjà équipé est basculé sur cette branche.
 
 ---
 
@@ -32,7 +32,7 @@ Un compte déjà équipé est mis à jour par `yadm pull`. Sur la VM « Debian �
 | Option | Argument | Défaut | Description |
 |---|---|---|---|
 | `-u`, `--user` | nom | obligatoire | Compte à configurer |
-| `--branch` | branche | branche publiée | Branche à cloner |
+| `--branch` | branche | `master` | Branche à suivre ; un dépôt existant y est basculé |
 
 ### Exemples d'utilisation
 

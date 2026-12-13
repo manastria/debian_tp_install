@@ -38,7 +38,7 @@ Le compte sert à dépanner les étudiants avec l'environnement de l'enseignant 
 | `PROFADMIN_SSH_KEY` | — | Clé publique SSH à autoriser (une ligne) |
 | `PROFADMIN_SUDO_NOPASSWD` | `0` | `1` : `sudo` sans mot de passe |
 | `PROFADMIN_DOTFILES` | `1` | `0` : ne pas installer ni mettre à jour les dotfiles |
-| `PROFADMIN_DOTFILES_BRANCH` | branche publiée | Branche d'un premier clonage ; un dépôt existant garde sa branche |
+| `PROFADMIN_DOTFILES_BRANCH` | `master` | Branche des dotfiles ; un dépôt `yadm` existant y est basculé |
 
 ### Exemples d'utilisation
 
@@ -73,7 +73,7 @@ Le script est linéaire, en neuf étapes numérotées dans le fichier : compte, 
 
 - **UID < 1000 et `SystemAccount=true`** : LightDM (via AccountsService) ne liste que les comptes ordinaires. L'UID inférieur à 1000 suffit ; le fichier `/var/lib/AccountsService/users/profadmin` garantit le masquage même si l'UID change. Le home est hors de `/home` pour la même raison, d'où le soin pris par `prepare-ova-export.sh` de nettoyer aussi `/var/lib/profadmin`.
 - **Mot de passe `netlab123`** : mot de passe de laboratoire, écrit partout, comme celui de `sysadmin`. Il est rétabli à chaque exécution. `PROFADMIN_PASSWORD="…"` s'écrit avec `-` et non `:-` pour distinguer « non défini » (défaut) de « vide » (ne pas toucher).
-- **Dotfiles par `yadm`** : le script appelle `install_dotfiles_yadm.sh` (même logique que sur la VM Debian 13) : `yadm pull` si le dépôt existe, `yadm clone` sinon, puis sous-modules. Un dépôt existant suit sa branche (`dev1` sur la VM actuelle).
+- **Dotfiles par `yadm`** : le script appelle `install_dotfiles_yadm.sh` (même logique que sur la VM Debian 13) : `yadm pull` si le dépôt existe, `yadm clone` sinon, puis sous-modules. Un dépôt existant est basculé sur `master` (ancienne `main`) ou sur la branche demandée.
 - **Pas de bloc `PATH` dans `.bashrc` quand `yadm` gère le home** (dotfiles demandés, ou dépôt `yadm` déjà présent) : le `.bashrc` du dépôt met déjà `~/bin` dans le `PATH`. Un bloc ajouté par le script salirait un fichier suivi par `yadm` ; si une ancienne version en a laissé un, le script le retire.
 
 ### Dépendances externes
