@@ -129,8 +129,8 @@ source /chemin/vers/prepare-ova-export.sh --no-zerofill
 ```
 
 ```bash
-# Depuis l'hôte, une fois la VM éteinte
-VBoxManage export <nom-vm> -o template.ova
+# Depuis l'hôte, une fois la VM éteinte (nomacs : sans les adresses MAC)
+VBoxManage export <nom-vm> -o template.ova --options manifest,nomacs
 xz -9 template.ova        # optionnel, compression supplémentaire
 ```
 
@@ -180,6 +180,7 @@ Le script est linéaire, pas organisé en `main()` : il est prévu pour être **
 - **Les options du shell appelant sont sauvegardées (`set +o`) puis restaurées via `trap ... RETURN`** : sans ça, un shell root sourçant ce script resterait en `set -euo pipefail` après coup, ce qui surprendrait s'il continue à s'en servir. `RETURN` se déclenche à la fin d'un script sourcé (fin normale ou `return` anticipé) ; il ne se déclenche jamais pour un script exécuté comme process séparé — situation de toute façon exclue par le garde-fou précédent.
 - **`--dry-run` considère le relais comme disponible** même s'il ne l'est pas, afin d'afficher les deux étapes suivantes. L'intérêt du mode est de montrer le plan complet ; les avertissements réels n'apparaissent qu'en exécution.
 - **Le zerofill passe par `dd` et non `fstrim` ou `zerofree`** : `dd if=/dev/zero` fonctionne sur tout système de fichiers monté en lecture-écriture, sans paquet supplémentaire ni démontage.
+- **L'export se fait avec `--options manifest,nomacs`** : sans `nomacs`, l'adresse MAC de la VM est écrite dans le `.ova`. Ce réglage appartient à VirtualBox, pas au système invité : le script ne peut que l'afficher dans la marche à suivre.
 
 ### Dépendances externes
 

@@ -413,7 +413,8 @@ echo
 echo -e "  Prochaines étapes :"
 echo -e "    ${CYAN}1.${NC} Éteindre la VM :  ${BOLD}sudo shutdown -h now${NC}"
 echo -e "    ${CYAN}2.${NC} Depuis l'hôte, exporter en OVA :"
-echo -e "       ${BOLD}VBoxManage export <vm-name> -o <fichier>.ova${NC}"
+echo -e "       ${BOLD}VBoxManage export <vm-name> -o <fichier>.ova --options manifest,nomacs${NC}"
+echo -e "       (nomacs : les adresses MAC ne sont pas enregistrées dans le fichier)"
 echo -e "    ${CYAN}3.${NC} (Optionnel) Compresser davantage :"
 echo -e "       ${BOLD}xz -9 <fichier>.ova${NC}"
 echo
