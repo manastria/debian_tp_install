@@ -14,7 +14,8 @@
 #       2. 1 processeur, 1 Go, une carte en NAT ;
 #       3. démarrage, copie des scripts, recette (arrêt si un contrôle
 #          échoue), puis preparer_export_debian13.sh, qui éteint le clone ;
-#       4. export en Debian-TP-vX.Y.ova, VM nommée « Debian » ;
+#       4. export en Debian-TP-vX.Y.ova, VM nommée « Debian », sans les
+#          adresses MAC ;
 #       5. suppression du clone.
 #     La version X.Y est lue dans /etc/vm-version.
 #
@@ -161,7 +162,7 @@ wait_until 1200 is_off || die "Le clone ne s'est pas éteint : voir sa console."
 
 info "Export vers $ova..."
 "$VBOX" modifyvm "$CLONE" --natpf1 delete export
-"$VBOX" export "$CLONE" --output "$(wslpath -w "$ova")" --ovf20 --options manifest \
+"$VBOX" export "$CLONE" --output "$(wslpath -w "$ova")" --ovf20 --options manifest,nomacs \
     --vsys 0 --vmname Debian --product "VM Debian de TP" --version "$version"
 
 if [ "$KEEP_CLONE" -eq 0 ]; then

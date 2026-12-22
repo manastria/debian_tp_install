@@ -71,6 +71,7 @@ Contrôles → clone → réglages → démarrage → copie des scripts → rece
 - Attente de la fin du démarrage (`systemctl is-system-running --wait`) : SSH répond avant que Docker soit prêt.
 - Scripts copiés dans `/run/export` (en mémoire) : ils ne restent pas dans l’image.
 - Clone placé hors de tout groupe VirtualBox avant l’export.
+- Export avec `--options manifest,nomacs` : les adresses MAC ne sont pas écrites dans le `.ova`, chaque import en reçoit une nouvelle. Sans `nomacs`, celle du clone part dans le fichier.
 
 ### Dépendances externes
 
